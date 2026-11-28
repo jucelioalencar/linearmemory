@@ -31,5 +31,10 @@
     "testcontainers": "^12.0.4",
     "tsx": "4.23.13",
     "typescript": "7.0.2"
+  },
+  "overrides": {
+    "archiver-utils": {
+      "glob": "^14.0.6"
+    }
   }
 }
