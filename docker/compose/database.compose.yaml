@@ -4,7 +4,7 @@ services:
       context: ../..
       dockerfile: docker/postgres/Dockerfile
       args:
-        PGVECTOR_VERSION: ${PGVECTOR_VERSION:-0.8.6}
+        PGVECTOR_VERSION: ${PGVECTOR_VERSION:-0.8.7}
     image: linearmemory/postgres:${LINEARMEMORY_VERSION:-dev}
     restart: unless-stopped
     shm_size: 1gb

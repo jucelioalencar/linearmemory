@@ -253,7 +253,7 @@ The interface defaults to English and supports Spanish and Portuguese. Dark and 
 | --- | --- | --- |
 | `apps/mcp` | TypeScript, Express, MCP SDK, Zod | Modular database, catalog, session, event, embedding, migration, and protocol services |
 | `apps/web` | HTML, CSS, JavaScript, Nginx, 3D Force Graph | Human-readable and interactive exploration |
-| `docker/postgres` | PostgreSQL 17, pgGraph 1.2.0, pgvector 0.8.6, pg_cron | Authoritative storage, graph projection, and database jobs |
+| `docker/postgres` | PostgreSQL 17, pgGraph 1.2.0, pgvector 0.8.7, pg_cron | Authoritative storage, graph projection, and database jobs |
 | `compose.yaml` | Docker Compose | One local application network and reproducible startup |
 
 ```text

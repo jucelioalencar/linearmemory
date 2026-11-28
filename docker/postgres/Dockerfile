@@ -21,14 +21,14 @@ RUN go build \
 FROM postgres:17-trixie
 
 ARG PG_MAJOR=17
-ARG PGVECTOR_VERSION=0.8.6
+ARG PGVECTOR_VERSION=0.8.7
 
 RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
        ca-certificates \
        postgresql-${PG_MAJOR}-cron \
-       postgresql-${PG_MAJOR}-pgvector=${PGVECTOR_VERSION}-1.pgdg13+1 \
+       "postgresql-${PG_MAJOR}-pgvector=${PGVECTOR_VERSION}-*" \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=pggraph /usr/lib/postgresql/17/lib/graph.so /usr/lib/postgresql/17/lib/graph.so
