@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Express } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { pool } from './db.js';
 import { encryptCredential, decryptCredential } from './embeddings.js';
 
@@ -84,12 +85,23 @@ export async function filterSearchResults<T extends Candidate>(query: string, ca
   } };
 }
 
+// Settings routes read and write the database, so bound how often one client can hit them.
+// The forwarded-header check is disabled because the explorer reaches this API through its Nginx proxy.
+const settingsRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 120,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
+  message: { error: 'Too many requests. Try again shortly.' }
+});
+
 export function registerSearchFilterRoutes(app: Express) {
-  app.get('/api/settings/search-filter', async (_req, res) => {
+  app.get('/api/settings/search-filter', settingsRateLimit, async (_req, res) => {
     try { const { apiKey, ...settings } = await resolveFilterSettings(); res.json({ ...settings, hasCredential: !!apiKey }); }
     catch { res.status(500).json({ error: 'Unable to read search filter settings.' }); }
   });
-  app.put('/api/settings/search-filter', async (req, res) => {
+  app.put('/api/settings/search-filter', settingsRateLimit, async (req, res) => {
     const parsed = filterSettingsSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: 'Invalid search filter settings.' });
     try {

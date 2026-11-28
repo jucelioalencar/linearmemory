@@ -17,9 +17,10 @@
   },
   "dependencies": {
     "@modelcontextprotocol/express": "2.0.2",
-    "@modelcontextprotocol/node": "2.1.1",
-    "@modelcontextprotocol/server": "2.3.1",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
     "express": "5.2.1",
+    "express-rate-limit": "8.7.5",
     "pg": "8.23.0",
     "zod": "4.6.7"
   },
