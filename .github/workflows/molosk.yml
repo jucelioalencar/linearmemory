@@ -33,7 +33,7 @@ jobs:
 
       - name: Analisar e enviar métricas ao painel
         if: github.event_name != 'pull_request'
-        run: molosk scan . --upload --banner summary --summary "$RUNNER_TEMP/molosk-summary.md"
+        run: molosk scan . --upload --banner summary,vulns --summary "$RUNNER_TEMP/molosk-summary.md"
         env:
           MOLOSK_SERVER: https://app.molosk.com
           MOLOSK_TOKEN: ${{ secrets.MOLOSK_TOKEN }}
