@@ -25,7 +25,7 @@
   </p>
 </div>
 
-[![Known Vulnerabilities](https://snyk.io/test/github/jucelioalencar/linearmemory/badge.svg?targetFile=apps/mcp/package.json)](https://snyk.io/test/github/jucelioalencar/linearmemory?targetFile=apps/mcp/package.json)
+[![Molosk: known vulnerabilities](.molosk/banners/molosk-vulns.svg)](https://molosk.com)
 
 ## LinearMemory in action
 
