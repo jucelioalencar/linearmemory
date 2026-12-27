@@ -1,0 +1,63 @@
+# Molosk Scanner: análise de código e de bibliotecas. O código-fonte não sai do runner.
+# Gerado em https://app.molosk.com/painel/instalar
+name: Molosk
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: molosk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  molosk:
+    name: Molosk Scanner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # só para gravar os banners e o README
+    env:
+      MOLOSK_LANG: en
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar o Molosk Scanner
+        run: |
+          curl -fsSL https://app.molosk.com/install.sh | MOLOSK_INSTALL_DIR="$RUNNER_TEMP/molosk" sh
+          echo "$RUNNER_TEMP/molosk" >> "$GITHUB_PATH"
+
+      - name: Analisar e enviar métricas ao painel
+        if: github.event_name != 'pull_request'
+        run: molosk scan . --upload --banner summary --summary "$RUNNER_TEMP/molosk-summary.md"
+        env:
+          MOLOSK_SERVER: https://app.molosk.com
+          MOLOSK_TOKEN: ${{ secrets.MOLOSK_TOKEN }}
+
+      # pull requests (inclusive de forks) não recebem o segredo: analisam sem enviar
+      - name: Analisar (pull request, sem envio ao painel)
+        if: github.event_name == 'pull_request'
+        run: molosk scan . --summary "$RUNNER_TEMP/molosk-summary.md"
+
+      - name: Resumo da execução
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f "$RUNNER_TEMP/molosk-summary.md" ]; then cat "$RUNNER_TEMP/molosk-summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      # só na branch main e nunca em pull request
+      # o commit leva [skip ci] e não dispara outra execução
+      - name: Atualizar os banners no README
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        run: |
+          molosk readme . --model summary
+          git add -- README.md .molosk/banners
+          if git diff --cached --quiet; then
+            echo "Banners sem mudança."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "docs(readme): atualiza banners do Molosk [skip ci]"
+          git push origin "HEAD:refs/heads/main"
